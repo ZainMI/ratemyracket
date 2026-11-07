@@ -44,8 +44,19 @@ def startup():
 
     download_r2_prefix(
         local_dir=settings.ml_data_dir,
-        prefix="",
+        prefix=settings.r2_prefix,
     )
+
+    model_download = download_r2_prefix(
+        local_dir=settings.model_dir,
+        prefix=settings.r2_model_prefix,
+    )
+
+    if model_download.get("downloaded", 0) == 0:
+        print(
+            "Warning: no predictor package was downloaded from R2 prefix "
+            f"{settings.r2_model_prefix!r}."
+        )
 
     # Load ML model into memory
     ensure_model_loaded()

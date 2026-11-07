@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     r2_bucket: str = "data"
     r2_endpoint_url: str = ""
     r2_prefix: str = ""
+    r2_model_prefix: str = "models/predictor_package"
 
     admin_secret_key: str = ""
 

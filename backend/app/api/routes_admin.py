@@ -150,6 +150,10 @@ def refresh_data(x_admin_secret: str | None = Header(default=None)):
         local_dir=settings.ml_data_dir,
         prefix=settings.r2_prefix,
     )
+    model_r2_result = download_r2_prefix(
+        local_dir=settings.model_dir,
+        prefix=settings.r2_model_prefix,
+    )
 
     clear_player_service_cache()
 
@@ -166,6 +170,7 @@ def refresh_data(x_admin_secret: str | None = Header(default=None)):
         "status": "ok",
         "message": "Data refreshed from R2 and caches cleared.",
         "r2": r2_result,
+        "r2_model": model_r2_result,
     }
 
 

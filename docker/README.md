@@ -31,6 +31,11 @@ chmod 600 docker/.env.worker
 Edit `docker/.env.worker` with the same R2 and API credentials used by the
 current Railway worker. The real file is ignored by Git.
 
+The worker uploads the trained predictor package separately under
+`R2_MODEL_PREFIX` (default: `models/predictor_package`). The API downloads that
+package on startup, so generated model files do not need to be committed to
+Git.
+
 For failure email, also set:
 
 ```env

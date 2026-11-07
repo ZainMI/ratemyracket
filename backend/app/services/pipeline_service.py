@@ -45,6 +45,12 @@ def run_pipeline_background():
     )
     print("R2 upload finished:", upload_result)
 
+    model_upload_result = upload_directory_to_r2(
+        local_dir=settings.model_dir,
+        prefix=settings.r2_model_prefix,
+    )
+    print("R2 model upload finished:", model_upload_result)
+
     refresh_result = notify_api_refresh()
     print("API refresh finished:", refresh_result)
 
@@ -52,5 +58,6 @@ def run_pipeline_background():
         "r2_download": download_result,
         "pipeline": result,
         "r2_upload": upload_result,
+        "r2_model_upload": model_upload_result,
         "api_refresh": refresh_result,
     }

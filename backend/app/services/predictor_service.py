@@ -15,3 +15,8 @@ def get_matchup_bundle(player1_key: str, player2_key: str):
 
 def ensure_model_loaded():
     return load_model()
+
+
+def reload_model():
+    """Reload the predictor package after R2 replaces it on disk."""
+    return load_model(force_reload=True)

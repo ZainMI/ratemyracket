@@ -736,3 +736,27 @@ def clear_player_service_cache():
     _state_cache = None
     _rating_scale_cache = None
     _leaderboard_cache = {}
+
+
+def warm_player_service_cache() -> dict:
+    """Eagerly build state, rating scales, and every public leaderboard."""
+    state = load_inference_state()
+    players = get_players_dict(state)
+    get_rating_scale(players)
+
+    warmed = []
+    for gender in ("male", "female"):
+        for sport in ("overall", *SPORTS):
+            get_leaderboard(
+                sport=sport,
+                gender=gender,
+                limit=len(players),
+            )
+            warmed.append(f"{gender}:{sport}")
+
+    result = {
+        "players": len(players),
+        "leaderboards": warmed,
+    }
+    print(f"Player caches warmed: {result}")
+    return result

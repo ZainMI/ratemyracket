@@ -7,7 +7,10 @@ from typing import List, Optional
 from app.core.config import settings
 from app.services.pipeline_service import run_pipeline_background
 from app.services.r2_storage import download_r2_prefix, upload_directory_to_r2
-from app.services.player_service import clear_player_service_cache
+from app.services.player_service import (
+    clear_player_service_cache,
+    warm_player_service_cache,
+)
 from app.services import match_service
 from app.services import predictor_service
 
@@ -157,20 +160,17 @@ def refresh_data(x_admin_secret: str | None = Header(default=None)):
 
     clear_player_service_cache()
 
-    # Force reload the machine learning model and inference state into memory
-    if hasattr(predictor_service, "reload_model"):
-        predictor_service.reload_model()
-    else:
-        # Fallback: Clear standard global variables and reload
-        predictor_service._predictor = None
-        predictor_service._inference_state = None
-        predictor_service.ensure_model_loaded()
+    # Reload the new predictor and eagerly rebuild every ranking cache before
+    # the pipeline refresh request completes.
+    predictor_service.reload_model()
+    cache_warmup = warm_player_service_cache()
 
     return {
         "status": "ok",
-        "message": "Data refreshed from R2 and caches cleared.",
+        "message": "Data refreshed from R2 and caches warmed.",
         "r2": r2_result,
         "r2_model": model_r2_result,
+        "cache_warmup": cache_warmup,
     }
 
 

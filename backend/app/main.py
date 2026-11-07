@@ -11,6 +11,7 @@ from app.api.routes_admin import router as admin_router
 
 # ML
 from app.services.predictor_service import ensure_model_loaded
+from app.services.player_service import warm_player_service_cache
 from app.core.config import get_allowed_origins, settings
 from app.services.r2_storage import download_r2_prefix
 
@@ -60,6 +61,7 @@ def startup():
 
     # Load ML model into memory
     ensure_model_loaded()
+    warm_player_service_cache()
 
     print("API ready.")
 

@@ -2,13 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import PlayerSearch from "@/components/PlayerSearch";
-import type { Player } from "@/lib/types";
+import CountrySearch from "@/components/CountrySearch";
+import type { CountrySearchResult, Player } from "@/lib/types";
 
 export default function PlayersPage() {
   const router = useRouter();
 
   function goToPlayer(player: Player) {
     router.push(`/players/${encodeURIComponent(player.player_key)}`);
+  }
+
+  function goToCountry(country: CountrySearchResult) {
+    router.push(`/countries/${encodeURIComponent(country.country_code)}`);
   }
 
   return (
@@ -20,7 +25,10 @@ export default function PlayersPage() {
         </p>
       </header>
 
-      <PlayerSearch label="Find a player" onSelect={goToPlayer} />
+      <div className="grid gap-5 lg:grid-cols-2">
+        <PlayerSearch label="Find a player" onSelect={goToPlayer} />
+        <CountrySearch onSelect={goToCountry} />
+      </div>
     </div>
   );
 }

@@ -2,6 +2,8 @@ from fastapi import APIRouter, HTTPException
 
 from app.services.player_service import (
     search_players,
+    search_countries,
+    get_country_leaderboard,
     get_player,
     get_player_ratings,
     get_player_matches,
@@ -23,6 +25,26 @@ def leaderboard(
     limit: int = 10000,
 ):
     return get_leaderboard(
+        sport=sport,
+        gender=gender,
+        limit=limit,
+    )
+
+
+@router.get("/countries/search")
+def country_search(q: str = "", limit: int = 20):
+    return search_countries(q=q, limit=limit)
+
+
+@router.get("/countries/{country_code}/leaderboard")
+def country_leaderboard(
+    country_code: str,
+    sport: str = "overall",
+    gender: str = "male",
+    limit: int = 10000,
+):
+    return get_country_leaderboard(
+        country_code=country_code,
         sport=sport,
         gender=gender,
         limit=limit,

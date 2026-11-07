@@ -11,6 +11,49 @@ TOURNAMENT_MAPPING_PATH = Path("ml/data/tournament_mapping.csv")
 
 SPORTS = ["TT", "BD", "SQ", "TN"]
 
+# The source data uses IOC-style country codes (which differ from ISO codes in
+# places such as GER/DEU and NED/NLD). Keep names here so country search stays
+# dependency-free and matches the values stored in the inference state.
+COUNTRY_NAMES = {
+    "AFG": "Afghanistan", "AUS": "Australia", "AUT": "Austria",
+    "BEL": "Belgium", "BLR": "Belarus", "BRA": "Brazil",
+    "BRN": "Bahrain", "BUL": "Bulgaria", "CAN": "Canada",
+    "CHI": "Chile", "CHN": "China", "CRO": "Croatia", "CUB": "Cuba",
+    "CZE": "Czechia", "DEN": "Denmark", "EGY": "Egypt",
+    "ERI": "Eritrea", "ESP": "Spain", "EST": "Estonia",
+    "FIN": "Finland", "FRA": "France", "GBR": "United Kingdom",
+    "GER": "Germany", "GGY": "Guernsey", "GRE": "Greece",
+    "HKG": "Hong Kong", "HUN": "Hungary", "IMN": "Isle of Man",
+    "INA": "Indonesia", "IND": "India", "IRI": "Iran",
+    "IRL": "Ireland", "IRQ": "Iraq", "ISR": "Israel", "ITA": "Italy",
+    "JOR": "Jordan", "JPN": "Japan", "KOR": "South Korea",
+    "LAT": "Latvia", "LIB": "Lebanon", "LIE": "Liechtenstein",
+    "LTU": "Lithuania", "LUX": "Luxembourg", "MAR": "Morocco",
+    "MDA": "Moldova", "MEX": "Mexico", "MKD": "North Macedonia",
+    "MLT": "Malta", "NED": "Netherlands", "NEP": "Nepal",
+    "NIR": "Northern Ireland", "NOR": "Norway", "NZL": "New Zealand",
+    "PAK": "Pakistan", "PER": "Peru", "PHI": "Philippines",
+    "POL": "Poland", "POR": "Portugal", "PYF": "French Polynesia",
+    "ROM": "Romania", "RSA": "South Africa", "RUS": "Russia",
+    "SCO": "Scotland", "SIN": "Singapore", "SKN": "Saint Kitts and Nevis",
+    "SLO": "Slovenia", "SUI": "Switzerland", "SVK": "Slovakia",
+    "SWE": "Sweden", "THA": "Thailand", "TJK": "Tajikistan",
+    "TPE": "Chinese Taipei", "TUR": "Turkey", "UKR": "Ukraine",
+    "USA": "United States", "WAL": "Wales",
+}
+
+COUNTRY_SEARCH_ALIASES = {
+    "GBR": ["britain", "british", "great britain", "england", "uk"],
+    "IRI": ["iranian"],
+    "KOR": ["korea", "korean"],
+    "NED": ["dutch", "holland"],
+    "RSA": ["south african"],
+    "TPE": ["taiwan", "taiwanese"],
+    "USA": ["america", "american", "united states of america", "us"],
+    "FRA": ["french"],
+    "GER": ["german"],
+}
+
 DISPLAY_RATING_MIN = 100
 DISPLAY_RATING_MAX = 2400
 MIN_GAMES_FOR_RATING_SCALE = 3
@@ -203,6 +246,52 @@ def search_players(q: str, limit: int = 20):
             break
 
     return results
+
+
+def search_countries(q: str, limit: int = 20):
+    state = load_inference_state()
+    players = get_players_dict(state)
+    query = q.strip().lower()
+    counts: dict[str, int] = {}
+
+    for player_key, record in players.items():
+        country = get_display_info(state, player_key, record)["country"]
+        if country:
+            counts[country] = counts.get(country, 0) + 1
+
+    results = []
+    for code, player_count in counts.items():
+        name = COUNTRY_NAMES.get(code, code)
+        terms = [code.lower(), name.lower(), *COUNTRY_SEARCH_ALIASES.get(code, [])]
+        if query and not any(query in term for term in terms):
+            continue
+        results.append(
+            {
+                "country_code": code,
+                "country_name": name,
+                "player_count": player_count,
+            }
+        )
+
+    results.sort(key=lambda row: (-row["player_count"], row["country_name"]))
+    return results[:limit]
+
+
+def get_country_leaderboard(
+    country_code: str,
+    sport: str = "overall",
+    gender: str = "male",
+    limit: int = 10000,
+):
+    code = clean_country(country_code)
+    rows = get_leaderboard(sport=sport, gender=gender, limit=100000)
+    country_rows = [row for row in rows if row["country"] == code][:limit]
+
+    return {
+        "country_code": code,
+        "country_name": COUNTRY_NAMES.get(code, code),
+        "players": country_rows,
+    }
 
 
 def get_player(player_key: str):

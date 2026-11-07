@@ -4,6 +4,19 @@ export type Player = {
   country?: string;
 };
 
+export type CountrySearchResult = {
+  country_code: string;
+  country_name: string;
+  player_count: number;
+};
+
+export type LeaderboardPlayer = Player & {
+  gender: "male" | "female";
+  rank: number;
+  rating: number;
+  games: number;
+};
+
 export type RankedRating = {
   display_rating: number | null;
   games: number;

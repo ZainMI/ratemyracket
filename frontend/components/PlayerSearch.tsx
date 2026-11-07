@@ -1,53 +1,69 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { searchPlayers } from "@/lib/api";
-import type { Player } from "@/lib/types";
+import { searchCountries, searchPlayers } from "@/lib/api";
+import type { CountrySearchResult, Player } from "@/lib/types";
 
 export default function PlayerSearch({
   label,
   onSelect,
+  onCountrySelect,
 }: {
   label: string;
   onSelect: (player: Player) => void;
+  onCountrySelect?: (country: CountrySearchResult) => void;
 }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Player[]>([]);
+  const [countries, setCountries] = useState<CountrySearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Player | null>(null);
+  const countriesEnabled = Boolean(onCountrySelect);
 
   useEffect(() => {
     const query = q.trim();
 
     if (selected && query === selected.player_name) {
-      setResults([]);
       return;
     }
 
     if (query.length < 2) {
-      setResults([]);
       return;
     }
 
+    let cancelled = false;
     const timer = setTimeout(async () => {
       setLoading(true);
-      const data = await searchPlayers(query);
-      setResults(data);
-      setLoading(false);
+      const [playerData, countryData] = await Promise.all([
+        searchPlayers(query),
+        countriesEnabled ? searchCountries(query) : Promise.resolve([]),
+      ]);
+      if (!cancelled) {
+        setResults(playerData);
+        setCountries(countryData);
+        setLoading(false);
+      }
     }, 250);
 
-    return () => clearTimeout(timer);
-  }, [q, selected]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [q, selected, countriesEnabled]);
 
   function choosePlayer(player: Player) {
     setSelected(player);
     setQ(player.player_name);
     setResults([]);
+    setCountries([]);
     onSelect(player);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter" && results.length > 0) {
+    if (e.key === "Enter" && countries.length > 0 && onCountrySelect) {
+      e.preventDefault();
+      onCountrySelect(countries[0]);
+    } else if (e.key === "Enter" && results.length > 0) {
       e.preventDefault();
       choosePlayer(results[0]);
     }
@@ -62,11 +78,19 @@ export default function PlayerSearch({
       <input
         value={q}
         onChange={(e) => {
-          setQ(e.target.value);
+          const value = e.target.value;
+          setQ(value);
           setSelected(null);
+          if (value.trim().length < 2) {
+            setResults([]);
+            setCountries([]);
+            setLoading(false);
+          }
         }}
         onKeyDown={handleKeyDown}
-        placeholder="Search player..."
+        placeholder={
+          onCountrySelect ? "Search players or countries..." : "Search player..."
+        }
         className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2 text-gray-950 placeholder:text-gray-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
       />
 
@@ -85,6 +109,26 @@ export default function PlayerSearch({
         <div className="mt-4 max-h-72 space-y-2 overflow-auto">
           {loading && <p className="text-sm text-gray-500">Searching...</p>}
 
+          {countries.map((country) => (
+            <button
+              key={`country-${country.country_code}`}
+              onClick={() => onCountrySelect?.(country)}
+              className="flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white p-3 text-left transition hover:border-emerald-400 hover:bg-gray-50"
+            >
+              <span>
+                <span className="block font-semibold text-gray-950">
+                  {country.country_name}
+                </span>
+                <span className="text-sm font-bold uppercase text-gray-500">
+                  Country · {country.country_code}
+                </span>
+              </span>
+              <span className="text-sm text-gray-500">
+                {country.player_count} players
+              </span>
+            </button>
+          ))}
+
           {results.map((player) => (
             <button
               key={player.player_key}
@@ -100,9 +144,12 @@ export default function PlayerSearch({
             </button>
           ))}
 
-          {!loading && q.trim().length >= 2 && results.length === 0 && (
-            <p className="text-sm text-gray-500">No players found.</p>
-          )}
+          {!loading &&
+            q.trim().length >= 2 &&
+            results.length === 0 &&
+            countries.length === 0 && (
+              <p className="text-sm text-gray-500">No results found.</p>
+            )}
         </div>
       )}
     </div>

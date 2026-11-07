@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import PlayerSearch from "@/components/PlayerSearch";
-import CountrySearch from "@/components/CountrySearch";
 import type { CountrySearchResult, Player } from "@/lib/types";
 
 export default function PlayersPage() {
@@ -25,10 +24,11 @@ export default function PlayersPage() {
         </p>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <PlayerSearch label="Find a player" onSelect={goToPlayer} />
-        <CountrySearch onSelect={goToCountry} />
-      </div>
+      <PlayerSearch
+        label="Find a player or country"
+        onSelect={goToPlayer}
+        onCountrySelect={goToCountry}
+      />
     </div>
   );
 }

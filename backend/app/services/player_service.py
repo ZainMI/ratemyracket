@@ -1,5 +1,6 @@
 import pickle
 from bisect import bisect_left, bisect_right
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
@@ -262,18 +263,41 @@ def search_countries(q: str, limit: int = 20):
     results = []
     for code, player_count in counts.items():
         name = COUNTRY_NAMES.get(code, code)
-        terms = [code.lower(), name.lower(), *COUNTRY_SEARCH_ALIASES.get(code, [])]
-        if query and not any(query in term for term in terms):
+        terms = [
+            code.lower(),
+            name.lower(),
+            *COUNTRY_SEARCH_ALIASES.get(code, []),
+        ]
+        exact = query in terms
+        prefix = any(term.startswith(query) for term in terms)
+        contains = any(query in term for term in terms)
+        similarity = max(
+            (SequenceMatcher(None, query, term).ratio() for term in terms),
+            default=0.0,
+        )
+        if query and not (contains or similarity >= 0.72):
             continue
+        match_score = (
+            4.0 if exact else 3.0 if prefix else 2.0 if contains else similarity
+        )
         results.append(
             {
                 "country_code": code,
                 "country_name": name,
                 "player_count": player_count,
+                "_match_score": match_score,
             }
         )
 
-    results.sort(key=lambda row: (-row["player_count"], row["country_name"]))
+    results.sort(
+        key=lambda row: (
+            -row["_match_score"],
+            -row["player_count"],
+            row["country_name"],
+        )
+    )
+    for row in results:
+        row.pop("_match_score", None)
     return results[:limit]
 
 

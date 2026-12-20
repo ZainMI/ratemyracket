@@ -86,6 +86,7 @@ export default function CountryPage({
               <Link
                 key={player.player_key}
                 href={`/players/${encodeURIComponent(player.player_key)}`}
+                prefetch={false}
                 className="grid grid-cols-[70px_minmax(0,1fr)_80px] items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40 sm:grid-cols-[80px_minmax(0,1fr)_110px_90px]"
               >
                 <span className="font-black text-gray-500">Rank {player.rank}</span>

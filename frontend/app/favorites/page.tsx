@@ -54,6 +54,7 @@ export default function FavoritesPage() {
               >
                 <Link
                   href={`/players/${encodeURIComponent(player.player_key)}`}
+                  prefetch={false}
                   className="block"
                 >
                   <h2 className="truncate text-lg font-black capitalize text-slate-950 hover:text-emerald-700 hover:underline">
@@ -68,6 +69,7 @@ export default function FavoritesPage() {
                 <div className="mt-4 flex gap-2">
                   <Link
                     href={`/players/${encodeURIComponent(player.player_key)}`}
+                    prefetch={false}
                     className="flex-1 rounded-xl bg-slate-950 px-3 py-2 text-center text-sm font-black text-white hover:bg-slate-800"
                   >
                     View

@@ -237,6 +237,7 @@ function LeaderboardRow({ row, index }: { row: any; index: number }) {
 
             <Link
               href={`/players/${encodeURIComponent(row.player_key)}`}
+              prefetch={false}
               className="mt-1 block truncate text-lg font-black capitalize text-gray-950 hover:text-emerald-700 hover:underline"
             >
               {row.player_name}
@@ -261,6 +262,7 @@ function LeaderboardRow({ row, index }: { row: any; index: number }) {
       <div className="hidden min-w-0 sm:block">
         <Link
           href={`/players/${encodeURIComponent(row.player_key)}`}
+          prefetch={false}
           className="block truncate font-black capitalize text-gray-950 hover:text-emerald-700 hover:underline"
         >
           {row.player_name}

@@ -186,6 +186,7 @@ function PlayerRow({
       {isLink && href ? (
         <Link
           href={href}
+          prefetch={false}
           className="min-w-0 hover:text-emerald-700 hover:underline"
         >
           {NameBlock}

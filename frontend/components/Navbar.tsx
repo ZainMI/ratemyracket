@@ -30,6 +30,7 @@ export default function Navbar() {
           {/* Logo */}
           <Link
             href="/"
+            prefetch={false}
             onClick={() => setOpen(false)}
             className="flex items-center gap-3"
           >
@@ -61,6 +62,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch={false}
                   className={`rounded-full px-4 py-2 text-sm font-black transition ${
                     active
                       ? "bg-slate-950 text-white shadow-sm"
@@ -110,6 +112,7 @@ export default function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
+                    prefetch={false}
                     onClick={() => setOpen(false)}
                     className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-black transition ${
                       active
